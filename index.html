@@ -38,6 +38,20 @@
   #intro.logo .revelar img{transform:scale(1);opacity:1}
   .intro-btn{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.2)}
   #pular{right:20px} #som{left:20px}
+  #intro .intro-btn{opacity:0;pointer-events:none;transition:opacity .4s}
+  #intro.tocando .intro-btn{opacity:1;pointer-events:auto}
+
+  /* Tela inicial: logo + "Toque para acelerar" */
+  #largada{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:24px;text-align:center;
+    background:radial-gradient(circle at 50% 42%,var(--laranja-2) 0%,var(--laranja) 45%,var(--laranja-esc) 100%);transition:opacity .5s, visibility .5s}
+  #largada img{width:min(520px,80vw);filter:drop-shadow(0 14px 30px rgba(0,0,0,.35));animation:entrar .9s cubic-bezier(.2,1.3,.4,1) both}
+  #acelerar{display:inline-flex;align-items:center;gap:12px;background:var(--preto);color:#fff;font-weight:900;font-style:italic;font-size:clamp(18px,2.4vw,24px);
+    padding:18px 34px;border-radius:999px;box-shadow:0 0 0 0 rgba(13,13,13,.5);animation:pulsar 1.6s ease-out infinite, entrar .9s .25s cubic-bezier(.2,1.3,.4,1) both}
+  #acelerar:active{transform:scale(.96)}
+  #pularTudo{font-size:14px;font-weight:600;color:rgba(255,255,255,.85);text-decoration:underline;text-underline-offset:4px}
+  #intro.tocando #largada{opacity:0;visibility:hidden}
+  @keyframes pulsar{0%{box-shadow:0 0 0 0 rgba(13,13,13,.45)}100%{box-shadow:0 0 0 22px rgba(13,13,13,0)}}
+  @keyframes entrar{from{opacity:0;transform:translateY(24px) scale(.92)}to{opacity:1;transform:none}}
 
   /* ===== TOPO ===== */
   header{position:sticky;top:0;z-index:40;background:rgba(13,13,13,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--linha)}
@@ -203,9 +217,14 @@
        videos/intro-mobile.mp4  (vertical 9:16)
      Se os vídeos não estiverem lá, o site mostra só a logo e abre normalmente. -->
 <div id="intro" aria-hidden="true">
-  <video id="introVideo" muted playsinline preload="auto"></video>
+  <video id="introVideo" playsinline preload="auto"></video>
   <div class="revelar"><img src="logo.png" alt=""></div>
-  <button class="intro-btn" id="som">🔇 Ativar som</button>
+  <div id="largada">
+    <img src="logo.png" alt="Toretto Bebidas &amp; Conveniência">
+    <button id="acelerar">🏁 Toque para acelerar</button>
+    <button id="pularTudo">Entrar sem a intro</button>
+  </div>
+  <button class="intro-btn" id="som">🔊 Som ligado</button>
   <button class="intro-btn" id="pular">Pular ›</button>
 </div>
 
@@ -394,31 +413,39 @@ function toast(txt){
    e a logo verdadeira aparece por cima da fumaça. */
 (function intro(){
   const el = $('#intro'), v = $('#introVideo');
-  let visto = false;
-  try { visto = sessionStorage.getItem('introVista') === '1'; } catch(e){}
-  if (visto) { el.remove(); return; }
-
   const mobile = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
   const CORTE = mobile ? 9.3 : 8.9;
-  v.src = mobile ? 'videos/intro-mobile.mp4' : 'videos/intro-pc.mp4';
+  v.src = mobile ? 'videos/intro-mobile.mp4' : 'videos/intro-pc.mp4';  // já vai carregando na tela de largada
   document.body.style.overflow = 'hidden';
 
-  let fim = false;
-  function fechar(){
-    if (fim) return; fim = true;
-    try { sessionStorage.setItem('introVista','1'); } catch(e){}
-    el.classList.add('logo');
-    setTimeout(() => {
-      el.classList.add('sair');
-      document.body.style.overflow = '';
-      setTimeout(() => el.remove(), 800);
-    }, 1600);
+  let fim = false, videoOk = true;
+  v.addEventListener('error', () => { videoOk = false; });
+
+  function sair(){
+    el.classList.add('sair');
+    document.body.style.overflow = '';
+    v.pause();
+    setTimeout(() => el.remove(), 800);
   }
-  v.addEventListener('timeupdate', () => { if (v.currentTime >= CORTE) fechar(); });
-  v.addEventListener('ended', fechar);
-  v.addEventListener('error', fechar);           // vídeo ainda não enviado → só a logo
-  v.play().catch(fechar);
-  setTimeout(fechar, 12000);                       // segurança: nunca prende o cliente
+  function fechar(){                               // fim do vídeo → logo verdadeira → site
+    if (fim) return; fim = true;
+    el.classList.add('logo');
+    setTimeout(sair, 1600);
+  }
+
+  // Toque do cliente: libera o som e dá a largada no vídeo
+  $('#acelerar').onclick = () => {
+    if (!videoOk) { fim = true; sair(); return; }
+    el.classList.add('tocando');
+    v.muted = false;
+    v.currentTime = 0;
+    v.play().catch(() => { v.muted = true; v.play().catch(fechar); });
+    v.addEventListener('timeupdate', () => { if (v.currentTime >= CORTE) fechar(); });
+    v.addEventListener('ended', fechar);
+    v.addEventListener('error', fechar);
+    setTimeout(fechar, 13000);                     // segurança: nunca prende o cliente
+  };
+  $('#pularTudo').onclick = () => { fim = true; sair(); };
 
   $('#pular').onclick = fechar;
   $('#som').onclick = () => {
