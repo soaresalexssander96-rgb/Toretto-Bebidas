@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toretto Bebidas &amp; Conveniência | Delivery</title>
+<meta name="description" content="Toretto Bebidas & Conveniência: delivery de bebidas geladas em Três Lagoas. Peça pelo site ou pelo WhatsApp.">
+<meta name="theme-color" content="#E9692E">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --laranja:#E9692E; --laranja-2:#F2884F; --laranja-esc:#B94E1C;
+    --preto:#0D0D0D; --grafite:#161616; --card:#1C1C1C; --linha:#2A2A2A;
+    --branco:#FFFFFF; --cinza:#A6A6A6; --verde:#25D366;
+    --raio:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Poppins',system-ui,sans-serif;background:var(--preto);color:var(--branco);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  img{max-width:100%;display:block}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  a{color:inherit;text-decoration:none}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  .titulo{font-weight:900;font-style:italic;letter-spacing:-.02em;line-height:1}
+
+  /* ===== INTRO ===== */
+  #intro{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:opacity .7s ease, visibility .7s}
+  #intro.sair{opacity:0;visibility:hidden}
+  #intro video{width:100%;height:100%;object-fit:cover}
+  #intro .revelar{position:absolute;inset:0;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 50%,var(--laranja-2) 0%,var(--laranja) 45%,var(--laranja-esc) 100%);
+    opacity:0;transition:opacity .6s ease}
+  #intro .revelar img{width:min(560px,78vw);transform:scale(.6);opacity:0;filter:drop-shadow(0 12px 30px rgba(0,0,0,.35));transition:transform .8s cubic-bezier(.2,1.4,.4,1) .15s, opacity .5s .15s}
+  #intro.logo .revelar{opacity:1}
+  #intro.logo .revelar img{transform:scale(1);opacity:1}
+  .intro-btn{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));padding:10px 18px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font-size:14px;font-weight:600;border:1px solid rgba(255,255,255,.2)}
+  #pular{right:20px} #som{left:20px}
+
+  /* ===== TOPO ===== */
+  header{position:sticky;top:0;z-index:40;background:rgba(13,13,13,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--linha)}
+  .topo{display:flex;align-items:center;gap:16px;height:72px}
+  .topo .marca img{height:46px;width:auto}
+  .status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--grafite);border:1px solid var(--linha)}
+  .status i{width:8px;height:8px;border-radius:50%;background:#777}
+  .status.aberto i{background:var(--verde);box-shadow:0 0 0 4px rgba(37,211,102,.18)}
+  .topo .acoes{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;border-radius:999px;padding:12px 20px;font-size:15px;transition:transform .15s, background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-laranja{background:var(--laranja);color:#fff}
+  .btn-laranja:hover{background:var(--laranja-2)}
+  .btn-zap{background:var(--verde);color:#062b14}
+  .btn-contorno{border:1.5px solid rgba(255,255,255,.35)}
+  .btn-contorno:hover{border-color:#fff}
+  .carrinho-btn{position:relative;width:46px;height:46px;border-radius:50%;background:var(--laranja);display:grid;place-items:center}
+  .carrinho-btn b{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:var(--preto);font-size:12px;display:grid;place-items:center}
+  .so-pc{display:inline-flex}
+  svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ===== HERO ===== */
+  .hero{position:relative;overflow:hidden;background:
+      radial-gradient(1000px 500px at 85% 10%,rgba(233,105,46,.35),transparent 60%),
+      linear-gradient(180deg,#141414 0%,var(--preto) 100%)}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px;padding:70px 0 80px}
+  .selo{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--laranja-2);background:rgba(233,105,46,.12);border:1px solid rgba(233,105,46,.35);padding:7px 14px;border-radius:999px;margin-bottom:22px}
+  .hero h1{font-size:clamp(42px,6.4vw,82px)}
+  .hero h1 span{color:var(--laranja)}
+  .hero p{color:var(--cinza);font-size:clamp(16px,1.6vw,19px);margin:22px 0 30px;max-width:520px;line-height:1.6}
+  .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+  .hero .ctas .btn{padding:16px 26px;font-size:16px}
+  .hero-logo{position:relative}
+  .hero-logo::before{content:"";position:absolute;inset:8% 4%;background:var(--laranja);border-radius:32px;transform:rotate(-4deg);opacity:.95}
+  .hero-logo img{position:relative;padding:12% 8%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4))}
+  .faixa{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+  .faixa div{display:flex;align-items:center;gap:10px;font-size:14px;background:var(--grafite);border:1px solid var(--linha);padding:10px 14px;border-radius:14px}
+  .faixa b{display:block;font-size:13px;color:var(--laranja-2)}
+  .faixa small{color:var(--cinza)}
+
+  /* ===== CARDÁPIO ===== */
+  #cardapio{padding:56px 0 40px}
+  .sec-topo{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .sec-topo h2{font-size:clamp(32px,4vw,46px)}
+  .sec-topo h2 span{color:var(--laranja)}
+  .busca{display:flex;align-items:center;gap:10px;background:var(--grafite);border:1px solid var(--linha);border-radius:999px;padding:0 18px;height:50px;width:min(380px,100%)}
+  .busca input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:15px}
+  .busca input::placeholder{color:#777}
+  .cats{display:flex;gap:10px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:none;position:sticky;top:72px;z-index:30;background:var(--preto)}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{flex:none;padding:10px 18px;border-radius:999px;background:var(--grafite);border:1px solid var(--linha);font-size:14px;font-weight:600;white-space:nowrap;transition:.2s}
+  .cat.ativa{background:var(--laranja);border-color:var(--laranja)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+  .prod{background:var(--card);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+  .prod:hover{transform:translateY(-4px);border-color:rgba(233,105,46,.6)}
+  .prod .foto{aspect-ratio:1/1;background:radial-gradient(circle at 50% 40%,#2b2b2b,#181818);display:grid;place-items:center;font-size:64px;position:relative}
+  .prod .foto img{width:100%;height:100%;object-fit:cover}
+  .prod .tag{position:absolute;top:12px;left:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:var(--laranja);padding:5px 10px;border-radius:999px}
+  .prod .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .prod h3{font-size:16px;font-weight:600;line-height:1.3}
+  .prod .desc{font-size:13px;color:var(--cinza)}
+  .prod .linha{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:12px}
+  .prod .preco{font-size:20px;font-weight:800}
+  .prod .preco small{font-size:13px;font-weight:600;margin-right:2px}
+  .add{width:42px;height:42px;border-radius:50%;background:var(--laranja);display:grid;place-items:center;transition:.2s}
+  .add:hover{background:var(--laranja-2);transform:rotate(90deg)}
+  .vazio{grid-column:1/-1;text-align:center;color:var(--cinza);padding:40px 0}
+
+  /* ===== COMO FUNCIONA ===== */
+  .passos{padding:50px 0 70px}
+  .passos h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:26px}
+  .passos .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .passo{background:var(--grafite);border:1px solid var(--linha);border-radius:var(--raio);padding:26px}
+  .passo .n{font-weight:900;font-style:italic;font-size:44px;color:var(--laranja);line-height:1}
+  .passo h3{margin:12px 0 6px;font-size:18px}
+  .passo p{color:var(--cinza);font-size:14px;line-height:1.6}
+
+  .chamada-zap{background:var(--laranja);border-radius:28px;padding:40px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:70px}
+  .chamada-zap h2{font-size:clamp(28px,3.4vw,40px)}
+  .chamada-zap p{margin-top:8px;font-size:16px;opacity:.9}
+  .chamada-zap .btn{background:var(--preto);color:#fff;padding:16px 26px;font-size:16px}
+
+  /* ===== RODAPÉ ===== */
+  footer{background:#080808;border-top:1px solid var(--linha);padding:50px 0 calc(110px + env(safe-area-inset-bottom))}
+  .rod{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:30px}
+  .rod img{height:70px;width:auto;margin-bottom:12px}
+  .rod h4{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--laranja-2);margin-bottom:12px}
+  .rod p,.rod a{font-size:14px;color:var(--cinza);line-height:1.8;display:block}
+  .rod a:hover{color:#fff}
+  .aviso{margin-top:36px;padding-top:22px;border-top:1px solid var(--linha);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:#777}
+  .aviso strong{color:#bbb}
+  .adm-link{color:#555;font-size:12px}
+  .adm-link:hover{color:var(--laranja-2)}
+
+  /* ===== FLUTUANTES ===== */
+  .zap-flutua{position:fixed;right:20px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:45;width:60px;height:60px;border-radius:50%;background:var(--verde);display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.35)}
+  .zap-flutua svg{width:32px;height:32px}
+  .barra-carrinho{display:none}
+
+  /* ===== GAVETA DO CARRINHO ===== */
+  .fundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;opacity:0;visibility:hidden;transition:.3s}
+  .gaveta{position:fixed;top:0;right:0;height:100%;width:min(440px,100%);background:var(--grafite);z-index:61;transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+  body.carrinho-aberto .fundo{opacity:1;visibility:visible}
+  body.carrinho-aberto .gaveta{transform:none}
+  .gaveta .cab{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--linha)}
+  .gaveta .cab h3{font-size:24px}
+  .fechar{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+  .gaveta .corpo{flex:1;overflow-y:auto;padding:22px}
+  .carrinho-vazio{text-align:center;color:var(--cinza);padding:30px 0 10px}
+  .carrinho-vazio div{font-size:52px;margin-bottom:10px}
+  .form{margin-top:24px;display:grid;gap:12px}
+  .form h4{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--laranja-2);margin-top:8px}
+  .form input,.form select,.form textarea{width:100%;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:14px;color:#fff;font:inherit;font-size:15px;outline:0}
+  .form input:focus,.form select:focus,.form textarea:focus{border-color:var(--laranja)}
+  .pags{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pags label{border:1px solid var(--linha);background:var(--card);border-radius:12px;padding:12px 6px;text-align:center;font-size:14px;font-weight:600;cursor:pointer}
+  .pags input{display:none}
+  .pags input:checked+span{color:var(--laranja-2)}
+  .pags label:has(input:checked){border-color:var(--laranja)}
+  .gaveta .pe{padding:18px 22px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--linha);display:grid;gap:10px}
+  .totais{display:flex;justify-content:space-between;font-size:14px;color:var(--cinza)}
+  .totais.total{font-size:18px;color:#fff;font-weight:800}
+  .gaveta .pe .btn{width:100%;padding:16px}
+
+  .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:#fff;color:var(--preto);font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;z-index:80;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+  .toast.ver{opacity:1;transform:translate(-50%,0)}
+
+  /* ===== RESPONSIVO ===== */
+  @media (max-width:860px){
+    .hero .wrap{grid-template-columns:1fr;padding:34px 0 50px;text-align:left}
+    .hero-logo{order:-1;width:min(360px,85%);margin:0 auto}
+    .passos .lista{grid-template-columns:1fr}
+    .rod{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:600px){
+    .topo{height:64px}
+    .topo .marca img{height:40px}
+    .cats{top:64px}
+    .so-pc{display:none}
+    .status{font-size:12px;padding:6px 10px}
+    .hero .ctas .btn{flex:1}
+    .grade{grid-template-columns:repeat(2,1fr);gap:12px}
+    .prod .info{padding:10px 12px 12px}
+    .prod h3{font-size:14px}
+    .prod .desc{font-size:12px}
+    .prod .preco{font-size:17px}
+    .prod .foto{font-size:48px}
+    .add{width:36px;height:36px}
+    .chamada-zap{padding:28px 22px}
+    .chamada-zap .btn{width:100%}
+    .rod{grid-template-columns:1fr}
+    .zap-flutua{bottom:calc(92px + env(safe-area-inset-bottom));width:54px;height:54px}
+    .barra-carrinho{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:44;background:var(--laranja);border-radius:18px;padding:14px 18px;align-items:center;justify-content:space-between;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+    .barra-carrinho span{font-size:13px;font-weight:600;opacity:.9}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO EM VÍDEO =====
+     Suba os vídeos no GitHub nesta pasta:
+       videos/intro-pc.mp4      (horizontal 16:9)
+       videos/intro-mobile.mp4  (vertical 9:16)
+     Se os vídeos não estiverem lá, o site mostra só a logo e abre normalmente. -->
+<div id="intro" aria-hidden="true">
+  <video id="introVideo" muted playsinline preload="auto"></video>
+  <div class="revelar"><img src="logo.png" alt=""></div>
+  <button class="intro-btn" id="som">🔇 Ativar som</button>
+  <button class="intro-btn" id="pular">Pular ›</button>
+</div>
+
+<header>
+  <div class="wrap topo">
+    <a href="#" class="marca" aria-label="Toretto Bebidas"><img src="logo.png" alt="Toretto Bebidas &amp; Conveniência"></a>
+    <div class="status" id="status"><i></i><span>Verificando…</span></div>
+    <div class="acoes">
+      <a class="btn btn-zap so-pc" id="zapTopo" target="_blank" rel="noopener">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        WhatsApp
+      </a>
+      <button class="carrinho-btn" data-abrir-carrinho aria-label="Abrir carrinho">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <b id="contador">0</b>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="selo">🏁 Delivery todos os dias · 18h30 às 23h30</div>
+      <h1 class="titulo">Gelada na sua porta<br><span>em alta velocidade.</span></h1>
+      <p>Cervejas, destilados, energéticos, gelo e tudo da conveniência. Monte seu pedido aqui no site ou chame a gente no WhatsApp.</p>
+      <div class="ctas">
+        <a href="#cardapio" class="btn btn-laranja">Fazer pedido</a>
+        <a class="btn btn-contorno" id="zapHero" target="_blank" rel="noopener">Pedir no WhatsApp</a>
+      </div>
+      <div class="faixa">
+        <div>🛵<span><b>Entregas</b><small>18h30 às 23h30</small></span></div>
+        <div>🏪<span><b>Loja aberta</b><small>9h às 00h</small></span></div>
+        <div>📍<span><b>Ernesto Geyer, 1061</b><small>Três Lagoas</small></span></div>
+      </div>
+    </div>
+    <div class="hero-logo"><img src="logo.png" alt=""></div>
+  </div>
+</section>
+
+<main id="cardapio">
+  <div class="wrap">
+    <div class="sec-topo">
+      <h2 class="titulo">Nosso <span>cardápio</span></h2>
+      <label class="busca">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="busca" type="search" placeholder="Buscar bebida…">
+      </label>
+    </div>
+    <nav class="cats" id="cats"></nav>
+    <div class="grade" id="grade"></div>
+  </div>
+</main>
+
+<section class="passos">
+  <div class="wrap">
+    <h2 class="titulo">Como <span style="color:var(--laranja)">funciona</span></h2>
+    <div class="lista">
+      <div class="passo"><div class="n">01</div><h3>Escolha</h3><p>Navegue pelo cardápio e adicione o que quiser ao carrinho.</p></div>
+      <div class="passo"><div class="n">02</div><h3>Finalize</h3><p>Informe o endereço e a forma de pagamento: Pix, cartão ou dinheiro.</p></div>
+      <div class="passo"><div class="n">03</div><h3>Receba gelada</h3><p>A gente acelera e entrega na sua porta, das 18h30 às 23h30.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="chamada-zap">
+    <div>
+      <h2 class="titulo">Prefere falar com a gente?</h2>
+      <p>Chame no WhatsApp (45) 98429-8027 e faça seu pedido direto.</p>
+    </div>
+    <a class="btn" id="zapChamada" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="rod">
+      <div>
+        <img src="logo.png" alt="Toretto Bebidas">
+        <p>Sua conveniência de qualidade 🍺</p>
+      </div>
+      <div>
+        <h4>Endereço</h4>
+        <p>Rua Ernesto Geyer, 1061<br>Três Lagoas</p>
+      </div>
+      <div>
+        <h4>Horários</h4>
+        <p>Atendimento: 9h às 00h<br>Entregas: 18h30 às 23h30</p>
+      </div>
+      <div>
+        <h4>Contato</h4>
+        <a id="zapRodape" target="_blank" rel="noopener">WhatsApp (45) 98429-8027</a>
+        <a href="https://instagram.com/torettobebidas" target="_blank" rel="noopener">Instagram @torettobebidas</a>
+      </div>
+    </div>
+    <div class="aviso">
+      <span><strong>Proibida a venda de bebidas alcoólicas para menores de 18 anos.</strong> Beba com moderação. Se beber, não dirija.</span>
+      <a href="#admin" class="adm-link" id="admLink">Área do proprietário</a>
+    </div>
+  </div>
+</footer>
+
+<a class="zap-flutua" id="zapFlutua" target="_blank" rel="noopener" aria-label="Pedir pelo WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<button class="barra-carrinho" data-abrir-carrinho>
+  <div>Ver carrinho<br><span id="barraInfo">Nenhum item</span></div>
+  <div id="barraTotal">R$ 0,00</div>
+</button>
+
+<!-- ===== CARRINHO (visual — as funções entram na próxima etapa) ===== -->
+<div class="fundo" data-fechar-carrinho></div>
+<aside class="gaveta" aria-label="Carrinho">
+  <div class="cab">
+    <h3 class="titulo">Seu pedido</h3>
+    <button class="fechar" data-fechar-carrinho aria-label="Fechar">✕</button>
+  </div>
+  <div class="corpo">
+    <div class="carrinho-vazio" id="itensCarrinho">
+      <div>🛒</div>
+      <p>Seu carrinho está vazio.<br>Escolha suas bebidas no cardápio.</p>
+    </div>
+    <form class="form" onsubmit="return false">
+      <h4>Entrega</h4>
+      <input placeholder="Seu nome">
+      <input placeholder="WhatsApp (com DDD)" inputmode="tel">
+      <input placeholder="Rua e número">
+      <input placeholder="Bairro">
+      <input placeholder="Complemento / ponto de referência">
+      <h4>Pagamento</h4>
+      <div class="pags">
+        <label><input type="radio" name="pag" checked><span>Pix</span></label>
+        <label><input type="radio" name="pag"><span>Cartão</span></label>
+        <label><input type="radio" name="pag"><span>Dinheiro</span></label>
+      </div>
+      <input placeholder="Troco para quanto? (se for dinheiro)">
+      <textarea rows="2" placeholder="Observações (ex.: bem gelada)"></textarea>
+    </form>
+  </div>
+  <div class="pe">
+    <div class="totais"><span>Subtotal</span><span>R$ 0,00</span></div>
+    <div class="totais"><span>Entrega</span><span>a calcular</span></div>
+    <div class="totais total"><span>Total</span><span>R$ 0,00</span></div>
+    <button class="btn btn-laranja" data-em-breve>Finalizar pedido</button>
+    <button class="btn btn-zap" data-em-breve>Enviar pedido pelo WhatsApp</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== CONFIGURAÇÃO ===== */
+const ZAP = '5545984298027';
+const MSG_ZAP = 'Olá, Toretto! Quero fazer um pedido 🍺';
+
+/* Produtos de EXEMPLO — na próxima etapa o proprietário cadastra os reais pelo modo administrador. */
+const CATEGORIAS = ['Todos','Cervejas','Destilados','Refrigerantes','Energéticos','Gelo & Carvão','Conveniência'];
+const PRODUTOS = [
+  {nome:'Cerveja lata 350ml', desc:'Unidade, trincando', preco:4.99, cat:'Cervejas', emoji:'🍺', tag:'Mais pedido'},
+  {nome:'Fardo cerveja 12un', desc:'Lata 350ml', preco:54.90, cat:'Cervejas', emoji:'🍻'},
+  {nome:'Cerveja long neck', desc:'Garrafa 330ml', preco:7.50, cat:'Cervejas', emoji:'🍾'},
+  {nome:'Vodka 1L', desc:'Garrafa', preco:39.90, cat:'Destilados', emoji:'🍸'},
+  {nome:'Whisky 1L', desc:'Garrafa', preco:119.90, cat:'Destilados', emoji:'🥃', tag:'Premium'},
+  {nome:'Refrigerante 2L', desc:'Diversos sabores', preco:11.90, cat:'Refrigerantes', emoji:'🥤'},
+  {nome:'Energético 473ml', desc:'Lata', preco:12.90, cat:'Energéticos', emoji:'⚡'},
+  {nome:'Gelo 5kg', desc:'Pacote', preco:12.00, cat:'Gelo & Carvão', emoji:'🧊'},
+  {nome:'Carvão 4kg', desc:'Saco', preco:22.90, cat:'Gelo & Carvão', emoji:'🔥'},
+  {nome:'Salgadinho', desc:'Pacote grande', preco:9.90, cat:'Conveniência', emoji:'🍿'},
+];
+
+/* ===== UTILITÁRIOS ===== */
+const $ = s => document.querySelector(s);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const linkZap = `https://wa.me/${ZAP}?text=${encodeURIComponent(MSG_ZAP)}`;
+['#zapTopo','#zapHero','#zapChamada','#zapRodape','#zapFlutua'].forEach(id => $(id).href = linkZap);
+
+function toast(txt){
+  const t = $('#toast'); t.textContent = txt; t.classList.add('ver');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('ver'), 2200);
+}
+
+/* ===== INTRO =====
+   O vídeo do PC é cortado em 8,9s (antes da logo deformada gerada pela IA)
+   e a logo verdadeira aparece por cima da fumaça. */
+(function intro(){
+  const el = $('#intro'), v = $('#introVideo');
+  let visto = false;
+  try { visto = sessionStorage.getItem('introVista') === '1'; } catch(e){}
+  if (visto) { el.remove(); return; }
+
+  const mobile = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
+  const CORTE = mobile ? 9.3 : 8.9;
+  v.src = mobile ? 'videos/intro-mobile.mp4' : 'videos/intro-pc.mp4';
+  document.body.style.overflow = 'hidden';
+
+  let fim = false;
+  function fechar(){
+    if (fim) return; fim = true;
+    try { sessionStorage.setItem('introVista','1'); } catch(e){}
+    el.classList.add('logo');
+    setTimeout(() => {
+      el.classList.add('sair');
+      document.body.style.overflow = '';
+      setTimeout(() => el.remove(), 800);
+    }, 1600);
+  }
+  v.addEventListener('timeupdate', () => { if (v.currentTime >= CORTE) fechar(); });
+  v.addEventListener('ended', fechar);
+  v.addEventListener('error', fechar);           // vídeo ainda não enviado → só a logo
+  v.play().catch(fechar);
+  setTimeout(fechar, 12000);                       // segurança: nunca prende o cliente
+
+  $('#pular').onclick = fechar;
+  $('#som').onclick = () => {
+    v.muted = !v.muted;
+    $('#som').textContent = v.muted ? '🔇 Ativar som' : '🔊 Som ligado';
+  };
+})();
+
+/* ===== ABERTO / FECHADO ===== */
+(function status(){
+  const s = $('#status');
+  const agora = new Date(), min = agora.getHours()*60 + agora.getMinutes();
+  const entrega = min >= 18*60+30 && min < 23*60+30;
+  const loja = min >= 9*60;
+  s.classList.toggle('aberto', loja);
+  s.querySelector('span').textContent =
+    entrega ? 'Entregando agora' : loja ? 'Aberto · entregas 18h30' : 'Fechado · abre 9h';
+})();
+
+/* ===== CARDÁPIO ===== */
+let catAtual = 'Todos';
+function renderCats(){
+  $('#cats').innerHTML = CATEGORIAS.map(c =>
+    `<button class="cat ${c===catAtual?'ativa':''}" data-cat="${c}">${c}</button>`).join('');
+}
+function renderProdutos(){
+  const q = $('#busca').value.trim().toLowerCase();
+  const lista = PRODUTOS.filter(p =>
+    (catAtual==='Todos' || p.cat===catAtual) && p.nome.toLowerCase().includes(q));
+  $('#grade').innerHTML = lista.length ? lista.map(p => `
+    <article class="prod">
+      <div class="foto">${p.foto ? `<img src="${p.foto}" alt="${p.nome}" loading="lazy">` : p.emoji}
+        ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}</div>
+      <div class="info">
+        <h3>${p.nome}</h3>
+        <span class="desc">${p.desc}</span>
+        <div class="linha">
+          <span class="preco"><small>R$</small>${p.preco.toFixed(2).replace('.',',')}</span>
+          <button class="add" data-em-breve aria-label="Adicionar ${p.nome}">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>`).join('') : '<p class="vazio">Nenhum produto encontrado.</p>';
+}
+$('#cats').addEventListener('click', e => {
+  const b = e.target.closest('[data-cat]'); if (!b) return;
+  catAtual = b.dataset.cat; renderCats(); renderProdutos();
+});
+$('#busca').addEventListener('input', renderProdutos);
+renderCats(); renderProdutos();
+
+/* ===== CARRINHO (abrir/fechar) ===== */
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-abrir-carrinho]')) document.body.classList.add('carrinho-aberto');
+  if (e.target.closest('[data-fechar-carrinho]')) document.body.classList.remove('carrinho-aberto');
+  if (e.target.closest('[data-em-breve]')) toast('Função liberada na próxima etapa 🏁');
+});
+$('#admLink').addEventListener('click', e => { e.preventDefault(); toast('Modo administrador chega na próxima etapa 🔐'); });
+</script>
+</body>
+</html>
