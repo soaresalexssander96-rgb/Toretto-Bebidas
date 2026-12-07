@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// =============================================================
+//  REGRAS DO BANCO — TORETTO BEBIDAS
+//  Firebase > Firestore Database > Regras > apague tudo,
+//  cole este arquivo inteiro e clique em Publicar.
+// =============================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Administrador = e-mail cadastrado na coleção "admins"
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    function texto(v, max) { return v is string && v.size() <= max; }
+    function opcional(p, campo, max) { return !(campo in p) || texto(p[campo], max); }
+
+    function pedidoValido(p) {
+      return p.keys().hasOnly(['codigo','cliente','telefone','endereco','bairro','complemento',
+                               'pagamento','troco','observacoes','itens','subtotal','canal','status','criadoEm'])
+        && p.keys().hasAll(['codigo','cliente','telefone','endereco','pagamento','itens','subtotal','canal','status','criadoEm'])
+        && texto(p.codigo, 10)
+        && texto(p.cliente, 80)  && p.cliente.size() > 0
+        && texto(p.telefone, 20) && p.telefone.size() >= 10
+        && texto(p.endereco, 150) && p.endereco.size() > 0
+        && opcional(p, 'bairro', 80) && opcional(p, 'complemento', 150)
+        && opcional(p, 'troco', 20) && opcional(p, 'observacoes', 300)
+        && p.pagamento in ['Pix', 'Cartão', 'Dinheiro']
+        && p.itens is list && p.itens.size() > 0 && p.itens.size() <= 50
+        && p.subtotal is number && p.subtotal >= 0
+        && p.canal in ['site', 'whatsapp']
+        && p.status == 'novo'
+        && p.criadoEm == request.time;
+    }
+
+    // Lista de administradores: cada um só consegue ver o próprio cadastro
+    match /admins/{email} {
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;   // só pelo console do Firebase
+    }
+
+    // Produtos: clientes veem os ativos; só o administrador cria, edita e apaga
+    match /produtos/{id} {
+      allow read: if resource.data.ativo == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Pedidos: qualquer cliente pode CRIAR (com dados válidos);
+    // só o administrador vê, atualiza ou apaga
+    match /pedidos/{id} {
+      allow create: if pedidoValido(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

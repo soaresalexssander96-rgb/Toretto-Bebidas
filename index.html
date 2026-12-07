@@ -179,6 +179,29 @@
   .toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:#fff;color:var(--preto);font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;z-index:80;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
   .toast.ver{opacity:1;transform:translate(-50%,0)}
 
+  /* carrinho funcional */
+  .item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}
+  .item-foto{width:52px;height:52px;flex:none;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:26px;overflow:hidden}
+  .item-foto img{width:100%;height:100%;object-fit:cover}
+  .item-info{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}
+  .item-info b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item-info span{color:var(--cinza);font-size:13px}
+  .qtd{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:999px;padding:4px}
+  .qtd button{width:30px;height:30px;border-radius:50%;background:var(--linha);font-size:18px;font-weight:700}
+  .qtd span{min-width:24px;text-align:center;font-weight:700}
+  .prod.esgotado .foto{filter:grayscale(1);opacity:.55}
+  .tag.tag-esg{background:#444}
+  .add:disabled{background:#333;cursor:not-allowed;transform:none}
+  .qtd-badge{position:absolute;top:12px;right:12px;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:#fff;color:var(--preto);font-weight:800;font-size:14px;display:grid;place-items:center}
+  .nota-entrega{font-size:13px;color:var(--laranja-2);line-height:1.5}
+  .nota-entrega:empty{display:none}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .sucesso{text-align:center;display:grid;gap:14px;padding:30px 0}
+  .sucesso .bandeira{font-size:64px}
+  .sucesso h3{font-size:28px}
+  .sucesso p{color:var(--cinza);line-height:1.6}
+  .sucesso .btn{width:100%;padding:16px}
+
   /* ===== RESPONSIVO ===== */
   @media (max-width:860px){
     .hero .wrap{grid-template-columns:1fr;padding:34px 0 50px;text-align:left}
@@ -323,7 +346,7 @@
     </div>
     <div class="aviso">
       <span><strong>Proibida a venda de bebidas alcoólicas para menores de 18 anos.</strong> Beba com moderação. Se beber, não dirija.</span>
-      <a href="#admin" class="adm-link" id="admLink">Área do proprietário</a>
+      <a href="admin.html" class="adm-link">Área do proprietário</a>
     </div>
   </div>
 </footer>
@@ -337,75 +360,89 @@
   <div id="barraTotal">R$ 0,00</div>
 </button>
 
-<!-- ===== CARRINHO (visual — as funções entram na próxima etapa) ===== -->
+<!-- ===== CARRINHO ===== -->
 <div class="fundo" data-fechar-carrinho></div>
 <aside class="gaveta" aria-label="Carrinho">
   <div class="cab">
-    <h3 class="titulo">Seu pedido</h3>
+    <h3 class="titulo" id="gavetaTitulo">Seu pedido</h3>
     <button class="fechar" data-fechar-carrinho aria-label="Fechar">✕</button>
   </div>
-  <div class="corpo">
-    <div class="carrinho-vazio" id="itensCarrinho">
-      <div>🛒</div>
-      <p>Seu carrinho está vazio.<br>Escolha suas bebidas no cardápio.</p>
-    </div>
-    <form class="form" onsubmit="return false">
+  <div class="corpo" id="corpoCarrinho">
+    <div id="itensCarrinho"></div>
+    <form class="form" id="formPedido" onsubmit="return false">
       <h4>Entrega</h4>
-      <input placeholder="Seu nome">
-      <input placeholder="WhatsApp (com DDD)" inputmode="tel">
-      <input placeholder="Rua e número">
-      <input placeholder="Bairro">
-      <input placeholder="Complemento / ponto de referência">
+      <input id="fNome" placeholder="Seu nome *" autocomplete="name" maxlength="80">
+      <input id="fTel" placeholder="WhatsApp com DDD *" inputmode="tel" autocomplete="tel" maxlength="20">
+      <input id="fEnd" placeholder="Rua e número *" autocomplete="street-address" maxlength="150">
+      <input id="fBairro" placeholder="Bairro" maxlength="80">
+      <input id="fComp" placeholder="Complemento / ponto de referência" maxlength="150">
       <h4>Pagamento</h4>
       <div class="pags">
-        <label><input type="radio" name="pag" checked><span>Pix</span></label>
-        <label><input type="radio" name="pag"><span>Cartão</span></label>
-        <label><input type="radio" name="pag"><span>Dinheiro</span></label>
+        <label><input type="radio" name="pag" value="Pix" checked><span>Pix</span></label>
+        <label><input type="radio" name="pag" value="Cartão"><span>Cartão</span></label>
+        <label><input type="radio" name="pag" value="Dinheiro"><span>Dinheiro</span></label>
       </div>
-      <input placeholder="Troco para quanto? (se for dinheiro)">
-      <textarea rows="2" placeholder="Observações (ex.: bem gelada)"></textarea>
+      <input id="fTroco" placeholder="Troco para quanto?" inputmode="decimal" maxlength="20" hidden>
+      <textarea id="fObs" rows="2" placeholder="Observações (ex.: bem gelada)" maxlength="300"></textarea>
+      <p class="nota-entrega" id="notaEntrega"></p>
     </form>
   </div>
-  <div class="pe">
-    <div class="totais"><span>Subtotal</span><span>R$ 0,00</span></div>
-    <div class="totais"><span>Entrega</span><span>a calcular</span></div>
-    <div class="totais total"><span>Total</span><span>R$ 0,00</span></div>
-    <button class="btn btn-laranja" data-em-breve>Finalizar pedido</button>
-    <button class="btn btn-zap" data-em-breve>Enviar pedido pelo WhatsApp</button>
+  <div class="pe" id="peCarrinho">
+    <div class="totais"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
+    <div class="totais"><span>Entrega</span><span>a combinar</span></div>
+    <div class="totais total"><span>Total</span><span id="tTotal">R$ 0,00</span></div>
+    <button class="btn btn-laranja" id="btnFinalizar">Finalizar pedido</button>
+    <button class="btn btn-zap" id="btnZapPedido">Enviar pedido pelo WhatsApp</button>
   </div>
 </aside>
 
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 /* ===== CONFIGURAÇÃO ===== */
-const ZAP = '5545984298027';
+const CFG = window.TORETTO || {};
+const ZAP = CFG.WHATSAPP || '5545984298027';
 const MSG_ZAP = 'Olá, Toretto! Quero fazer um pedido 🍺';
+const FB_VER = '11.0.2';
+let fb = null;   // { db, f: funções do Firestore } quando o Firebase estiver configurado
+async function iniciarFirebase(){
+  if (!CFG.firebase || !CFG.firebase.apiKey) return null;
+  try {
+    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`);
+    const f = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-firestore.js`);
+    const app = initializeApp(CFG.firebase);
+    return { db: f.getFirestore(app), f };
+  } catch(e) { console.error('Firebase', e); return null; }
+}
 
-/* Produtos de EXEMPLO — na próxima etapa o proprietário cadastra os reais pelo modo administrador. */
-const CATEGORIAS = ['Todos','Cervejas','Destilados','Refrigerantes','Energéticos','Gelo & Carvão','Conveniência'];
-const PRODUTOS = [
-  {nome:'Cerveja lata 350ml', desc:'Unidade, trincando', preco:4.99, cat:'Cervejas', emoji:'🍺', tag:'Mais pedido'},
-  {nome:'Fardo cerveja 12un', desc:'Lata 350ml', preco:54.90, cat:'Cervejas', emoji:'🍻'},
-  {nome:'Cerveja long neck', desc:'Garrafa 330ml', preco:7.50, cat:'Cervejas', emoji:'🍾'},
-  {nome:'Vodka 1L', desc:'Garrafa', preco:39.90, cat:'Destilados', emoji:'🍸'},
-  {nome:'Whisky 1L', desc:'Garrafa', preco:119.90, cat:'Destilados', emoji:'🥃', tag:'Premium'},
-  {nome:'Refrigerante 2L', desc:'Diversos sabores', preco:11.90, cat:'Refrigerantes', emoji:'🥤'},
-  {nome:'Energético 473ml', desc:'Lata', preco:12.90, cat:'Energéticos', emoji:'⚡'},
-  {nome:'Gelo 5kg', desc:'Pacote', preco:12.00, cat:'Gelo & Carvão', emoji:'🧊'},
-  {nome:'Carvão 4kg', desc:'Saco', preco:22.90, cat:'Gelo & Carvão', emoji:'🔥'},
-  {nome:'Salgadinho', desc:'Pacote grande', preco:9.90, cat:'Conveniência', emoji:'🍿'},
+const CATEGORIAS_BASE = ['Cervejas','Destilados','Refrigerantes','Energéticos','Gelo & Carvão','Conveniência'];
+const EMOJI = {'Cervejas':'🍺','Destilados':'🥃','Refrigerantes':'🥤','Energéticos':'⚡','Gelo & Carvão':'🧊','Conveniência':'🍿'};
+
+/* Usados só enquanto o Supabase não estiver configurado (modo vitrine) */
+const EXEMPLOS = [
+  {id:1,nome:'Cerveja lata 350ml',descricao:'Unidade, trincando',preco:4.99,categoria:'Cervejas',estoque:48,tag:'Mais pedido'},
+  {id:2,nome:'Fardo cerveja 12un',descricao:'Lata 350ml',preco:54.90,categoria:'Cervejas',estoque:10},
+  {id:3,nome:'Cerveja long neck',descricao:'Garrafa 330ml',preco:7.50,categoria:'Cervejas',estoque:24},
+  {id:4,nome:'Vodka 1L',descricao:'Garrafa',preco:39.90,categoria:'Destilados',estoque:6},
+  {id:5,nome:'Whisky 1L',descricao:'Garrafa',preco:119.90,categoria:'Destilados',estoque:4,tag:'Premium'},
+  {id:6,nome:'Refrigerante 2L',descricao:'Diversos sabores',preco:11.90,categoria:'Refrigerantes',estoque:12},
+  {id:7,nome:'Energético 473ml',descricao:'Lata',preco:12.90,categoria:'Energéticos',estoque:20},
+  {id:8,nome:'Gelo 5kg',descricao:'Pacote',preco:12.00,categoria:'Gelo & Carvão',estoque:15},
+  {id:9,nome:'Carvão 4kg',descricao:'Saco',preco:22.90,categoria:'Gelo & Carvão',estoque:8},
+  {id:10,nome:'Salgadinho',descricao:'Pacote grande',preco:9.90,categoria:'Conveniência',estoque:10},
 ];
 
 /* ===== UTILITÁRIOS ===== */
 const $ = s => document.querySelector(s);
-const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const linkZap = `https://wa.me/${ZAP}?text=${encodeURIComponent(MSG_ZAP)}`;
-['#zapTopo','#zapHero','#zapChamada','#zapRodape','#zapFlutua'].forEach(id => $(id).href = linkZap);
+const brl = v => Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const linkZap = (txt = MSG_ZAP) => `https://wa.me/${ZAP}?text=${encodeURIComponent(txt)}`;
+['#zapTopo','#zapHero','#zapChamada','#zapRodape','#zapFlutua'].forEach(id => $(id).href = linkZap());
 
-function toast(txt){
+function toast(txt, tempo = 2600){
   const t = $('#toast'); t.textContent = txt; t.classList.add('ver');
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('ver'), 2200);
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('ver'), tempo);
 }
 
 /* ===== INTRO =====
@@ -466,45 +503,240 @@ function toast(txt){
 })();
 
 /* ===== CARDÁPIO ===== */
+let PRODUTOS = [];
 let catAtual = 'Todos';
+
+async function carregarProdutos(){
+  $('#grade').innerHTML = '<p class="vazio">Carregando cardápio…</p>';
+  if (!fb) { PRODUTOS = EXEMPLOS; }
+  else {
+    try {
+      const { collection, query, where, getDocs } = fb.f;
+      const snap = await getDocs(query(collection(fb.db, 'produtos'), where('ativo', '==', true)));
+      PRODUTOS = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .sort((x, y) => (x.categoria||'').localeCompare(y.categoria||'') || x.nome.localeCompare(y.nome));
+    } catch(e) {
+      console.error(e);
+      $('#grade').innerHTML = '<p class="vazio">Não foi possível carregar o cardápio. Chame a gente no WhatsApp! 💬</p>'; return;
+    }
+  }
+  limparCarrinho(false);
+  renderCats(); renderProdutos(); renderCarrinho();
+}
+function categorias(){
+  const extras = [...new Set(PRODUTOS.map(p => p.categoria))].filter(c => !CATEGORIAS_BASE.includes(c));
+  return ['Todos', ...CATEGORIAS_BASE.filter(c => PRODUTOS.some(p => p.categoria === c)), ...extras];
+}
 function renderCats(){
-  $('#cats').innerHTML = CATEGORIAS.map(c =>
-    `<button class="cat ${c===catAtual?'ativa':''}" data-cat="${c}">${c}</button>`).join('');
+  $('#cats').innerHTML = categorias().map(c =>
+    `<button class="cat ${c===catAtual?'ativa':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
 }
 function renderProdutos(){
   const q = $('#busca').value.trim().toLowerCase();
   const lista = PRODUTOS.filter(p =>
-    (catAtual==='Todos' || p.cat===catAtual) && p.nome.toLowerCase().includes(q));
-  $('#grade').innerHTML = lista.length ? lista.map(p => `
-    <article class="prod">
-      <div class="foto">${p.foto ? `<img src="${p.foto}" alt="${p.nome}" loading="lazy">` : p.emoji}
-        ${p.tag ? `<span class="tag">${p.tag}</span>` : ''}</div>
+    (catAtual==='Todos' || p.categoria===catAtual) && p.nome.toLowerCase().includes(q));
+  $('#grade').innerHTML = lista.length ? lista.map(p => {
+    const esgotado = p.estoque <= 0;
+    const noCarrinho = carrinho[p.id] || 0;
+    return `
+    <article class="prod ${esgotado?'esgotado':''}">
+      <div class="foto">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">` : (EMOJI[p.categoria] || '🛒')}
+        ${esgotado ? '<span class="tag tag-esg">Esgotado</span>' : p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}
+        ${noCarrinho ? `<span class="qtd-badge">${noCarrinho}</span>` : ''}</div>
       <div class="info">
-        <h3>${p.nome}</h3>
-        <span class="desc">${p.desc}</span>
+        <h3>${esc(p.nome)}</h3>
+        <span class="desc">${esc(p.descricao)}</span>
         <div class="linha">
-          <span class="preco"><small>R$</small>${p.preco.toFixed(2).replace('.',',')}</span>
-          <button class="add" data-em-breve aria-label="Adicionar ${p.nome}">
+          <span class="preco"><small>R$</small>${Number(p.preco).toFixed(2).replace('.',',')}</span>
+          <button class="add" data-add="${p.id}" ${esgotado?'disabled':''} aria-label="Adicionar ${esc(p.nome)}">
             <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         </div>
       </div>
-    </article>`).join('') : '<p class="vazio">Nenhum produto encontrado.</p>';
+    </article>`; }).join('') : '<p class="vazio">Nenhum produto encontrado.</p>';
 }
 $('#cats').addEventListener('click', e => {
   const b = e.target.closest('[data-cat]'); if (!b) return;
   catAtual = b.dataset.cat; renderCats(); renderProdutos();
 });
 $('#busca').addEventListener('input', renderProdutos);
-renderCats(); renderProdutos();
 
-/* ===== CARRINHO (abrir/fechar) ===== */
+/* ===== CARRINHO ===== */
+let carrinho = {};
+try { carrinho = JSON.parse(localStorage.getItem('torettoCarrinho') || '{}') || {}; } catch(e){ carrinho = {}; }
+const salvar = () => { try { localStorage.setItem('torettoCarrinho', JSON.stringify(carrinho)); } catch(e){} };
+const produto = id => PRODUTOS.find(p => String(p.id) === String(id));
+
+function limparCarrinho(tudo = true){
+  if (tudo) carrinho = {};
+  else for (const id in carrinho) {                // remove itens que sumiram ou esgotaram
+    const p = produto(id);
+    if (!p || p.estoque <= 0) delete carrinho[id];
+    else carrinho[id] = Math.min(carrinho[id], p.estoque);
+  }
+  salvar();
+}
+function mudarQtd(id, delta){
+  const p = produto(id); if (!p) return;
+  const atual = carrinho[id] || 0, nova = atual + delta;
+  if (nova > p.estoque) { toast(`Só temos ${p.estoque} em estoque 😉`); return; }
+  if (nova <= 0) delete carrinho[id]; else carrinho[id] = nova;
+  salvar(); renderCarrinho(); renderProdutos();
+}
+function itensCarrinho(){
+  return Object.entries(carrinho).map(([id,qtd]) => ({p: produto(id), qtd})).filter(i => i.p);
+}
+function subtotal(){ return itensCarrinho().reduce((s,i) => s + i.p.preco*i.qtd, 0); }
+
+function renderCarrinho(){
+  const itens = itensCarrinho();
+  const qtdTotal = itens.reduce((s,i) => s + i.qtd, 0);
+  $('#contador').textContent = qtdTotal;
+  $('#barraInfo').textContent = qtdTotal ? `${qtdTotal} ${qtdTotal>1?'itens':'item'}` : 'Nenhum item';
+  $('#barraTotal').textContent = brl(subtotal());
+  $('#tSub').textContent = brl(subtotal());
+  $('#tTotal').textContent = brl(subtotal());
+  $('#itensCarrinho').innerHTML = itens.length ? itens.map(({p,qtd}) => `
+    <div class="item">
+      <div class="item-foto">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : (EMOJI[p.categoria] || '🛒')}</div>
+      <div class="item-info"><b>${esc(p.nome)}</b><span>${brl(p.preco)}</span></div>
+      <div class="qtd">
+        <button data-menos="${p.id}" aria-label="Diminuir">−</button>
+        <span>${qtd}</span>
+        <button data-mais="${p.id}" aria-label="Aumentar">+</button>
+      </div>
+    </div>`).join('') :
+    `<div class="carrinho-vazio"><div>🛒</div><p>Seu carrinho está vazio.<br>Escolha suas bebidas no cardápio.</p></div>`;
+}
+
+/* Clientes que já pediram não precisam digitar tudo de novo */
+const CAMPOS = ['fNome','fTel','fEnd','fBairro','fComp'];
+try { const d = JSON.parse(localStorage.getItem('torettoCliente') || '{}'); CAMPOS.forEach(c => { if (d[c]) $('#'+c).value = d[c]; }); } catch(e){}
+document.querySelectorAll('input[name=pag]').forEach(r => r.addEventListener('change', () => {
+  $('#fTroco').hidden = pagamento() !== 'Dinheiro';
+}));
+const pagamento = () => document.querySelector('input[name=pag]:checked').value;
+
+function notaEntrega(){
+  const d = new Date(), m = d.getHours()*60 + d.getMinutes();
+  $('#notaEntrega').textContent = (m >= 18*60+30 && m < 23*60+30) ? '' :
+    '🕡 Entregas das 18h30 às 23h30. Pedidos feitos fora desse horário saem na próxima janela de entrega.';
+}
+
+function dadosPedido(canal){
+  return {
+    cliente: $('#fNome').value.trim(), telefone: $('#fTel').value.trim(),
+    endereco: $('#fEnd').value.trim(), bairro: $('#fBairro').value.trim(),
+    complemento: $('#fComp').value.trim(), pagamento: pagamento(),
+    troco: pagamento()==='Dinheiro' ? $('#fTroco').value.trim() : '',
+    observacoes: $('#fObs').value.trim(), canal,
+    itens: itensCarrinho().map(i => ({id: i.p.id, qtd: i.qtd}))
+  };
+}
+function validar(d){
+  if (!d.itens.length) { toast('Seu carrinho está vazio 🛒'); return false; }
+  for (const [campo, nome] of [['fNome','seu nome'],['fTel','seu WhatsApp'],['fEnd','o endereço']]) {
+    if (!$('#'+campo).value.trim()) { toast(`Preencha ${nome}`); $('#'+campo).focus(); return false; }
+  }
+  if ($('#fTel').value.replace(/\D/g,'').length < 10) { toast('Confira o WhatsApp com DDD'); $('#fTel').focus(); return false; }
+  try { const salvo = {}; CAMPOS.forEach(c => salvo[c] = $('#'+c).value.trim()); localStorage.setItem('torettoCliente', JSON.stringify(salvo)); } catch(e){}
+  return true;
+}
+function textoZap(d, numero, total){
+  const linhas = itensCarrinho().map(i => `• ${i.qtd}x ${i.p.nome} — ${brl(i.p.preco*i.qtd)}`);
+  return [
+    `🏁 *Pedido${numero ? ' #' + numero : ''} — Toretto Bebidas*`, '',
+    ...linhas, '', `*Total:* ${brl(total)} (+ entrega)`, '',
+    `*Nome:* ${d.cliente}`, `*WhatsApp:* ${d.telefone}`,
+    `*Endereço:* ${d.endereco}${d.bairro ? ' — ' + d.bairro : ''}`,
+    d.complemento ? `*Referência:* ${d.complemento}` : null,
+    `*Pagamento:* ${d.pagamento}${d.troco ? ' (troco p/ ' + d.troco + ')' : ''}`,
+    d.observacoes ? `*Obs.:* ${d.observacoes}` : null
+  ].filter(l => l !== null).join('\n');
+}
+
+let enviando = false;
+async function enviarPedido(canal){
+  if (enviando) return;
+  const d = dadosPedido(canal);
+  if (!validar(d)) return;
+  const total = subtotal();
+
+  if (!fb) {                                         // modo vitrine: só manda no WhatsApp
+    if (canal === 'whatsapp') { location.href = linkZap(textoZap(d, null, total)); }
+    else toast('Pedidos pelo site liberados assim que o painel for configurado. Use o WhatsApp 💬', 3500);
+    return;
+  }
+  enviando = true;
+  const botoes = [$('#btnFinalizar'), $('#btnZapPedido')];
+  botoes.forEach(b => b.disabled = true);
+  $('#btnFinalizar').textContent = 'Enviando…';
+  try {
+    const { collection, doc, setDoc, serverTimestamp, getDocs, query, where, documentId } = fb.f;
+    // Confere estoque e preço atuais antes de enviar
+    const ids = d.itens.map(i => String(i.id));
+    const snap = await getDocs(query(collection(fb.db, 'produtos'), where('ativo', '==', true), where(documentId(), 'in', ids.slice(0, 30))));
+    const atuais = Object.fromEntries(snap.docs.map(s => [s.id, s.data()]));
+    const itens = [];
+    for (const i of d.itens) {
+      const p = atuais[i.id];
+      if (!p || !p.ativo) throw new Error('Um produto do carrinho não está mais disponível.');
+      if (p.estoque < i.qtd) throw new Error(`Estoque insuficiente de ${p.nome}: restam ${p.estoque}.`);
+      itens.push({ id: String(i.id), nome: p.nome, preco: Number(p.preco), qtd: i.qtd });
+    }
+    const totalReal = Math.round(itens.reduce((s, i) => s + i.preco * i.qtd, 0) * 100) / 100;
+    const ref = doc(collection(fb.db, 'pedidos'));
+    const codigo = ref.id.slice(0, 6).toUpperCase();
+    await setDoc(ref, {
+      codigo, cliente: d.cliente.slice(0,80), telefone: d.telefone.slice(0,20),
+      endereco: d.endereco.slice(0,150), bairro: d.bairro.slice(0,80), complemento: d.complemento.slice(0,150),
+      pagamento: d.pagamento, troco: d.troco.slice(0,20), observacoes: d.observacoes.slice(0,300),
+      itens, subtotal: totalReal, canal: canal === 'whatsapp' ? 'whatsapp' : 'site',
+      status: 'novo', criadoEm: serverTimestamp()
+    });
+    const msgZap = textoZap(d, codigo, totalReal);
+    limparCarrinho(); renderCarrinho(); renderProdutos();
+    if (canal === 'whatsapp') { location.href = linkZap(msgZap); return; }
+    mostrarSucesso(codigo, totalReal);
+  } catch(e) {
+    console.error(e);
+    toast(e.code === 'permission-denied' ? 'Não foi possível enviar. Tente pelo WhatsApp 💬' : (e.message || 'Erro ao enviar o pedido'), 4500);
+    carregarProdutos();
+  } finally {
+    enviando = false;
+    botoes.forEach(b => b.disabled = false);
+    $('#btnFinalizar').textContent = 'Finalizar pedido';
+  }
+}
+
+function mostrarSucesso(numero, total){
+  $('#gavetaTitulo').textContent = 'Pedido enviado!';
+  $('#peCarrinho').hidden = true;
+  $('#corpoCarrinho').innerHTML = `
+    <div class="sucesso">
+      <div class="bandeira">🏁</div>
+      <h3 class="titulo">Pedido #${numero} recebido!</h3>
+      <p>Total de <b>${brl(total)}</b> + entrega. A gente já está preparando e vai te chamar no WhatsApp para confirmar.</p>
+      <a class="btn btn-zap" href="${linkZap(`Olá! Acabei de fazer o pedido #${numero} pelo site 🍺`)}" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>
+      <button class="btn btn-contorno" onclick="location.reload()">Fazer outro pedido</button>
+    </div>`;
+}
+
+$('#btnFinalizar').onclick = () => enviarPedido('site');
+$('#btnZapPedido').onclick = () => enviarPedido('whatsapp');
+
+/* ===== CLIQUES GERAIS ===== */
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-abrir-carrinho]')) document.body.classList.add('carrinho-aberto');
-  if (e.target.closest('[data-fechar-carrinho]')) document.body.classList.remove('carrinho-aberto');
-  if (e.target.closest('[data-em-breve]')) toast('Função liberada na próxima etapa 🏁');
+  const t = e.target;
+  if (t.closest('[data-abrir-carrinho]')) { notaEntrega(); document.body.classList.add('carrinho-aberto'); }
+  if (t.closest('[data-fechar-carrinho]')) document.body.classList.remove('carrinho-aberto');
+  const add = t.closest('[data-add]');
+  if (add) { mudarQtd(add.dataset.add, 1); const p = produto(add.dataset.add); if (carrinho[add.dataset.add]) toast(`${p.nome} no carrinho ✅`); }
+  const mais = t.closest('[data-mais]');  if (mais)  mudarQtd(mais.dataset.mais, 1);
+  const menos = t.closest('[data-menos]'); if (menos) mudarQtd(menos.dataset.menos, -1);
 });
-$('#admLink').addEventListener('click', e => { e.preventDefault(); toast('Modo administrador chega na próxima etapa 🔐'); });
+
+iniciarFirebase().then(r => { fb = r; carregarProdutos(); });
 </script>
 </body>
 </html>

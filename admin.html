@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel | Toretto Bebidas</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0D0D0D">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+  :root{--laranja:#E9692E;--laranja-2:#F2884F;--laranja-esc:#B94E1C;--preto:#0D0D0D;--grafite:#161616;--card:#1C1C1C;--linha:#2A2A2A;--cinza:#A6A6A6;--verde:#25D366;--azul:#3B82F6;--vermelho:#EF4444;--amarelo:#F5B700}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins',system-ui,sans-serif;background:var(--preto);color:#fff;-webkit-font-smoothing:antialiased;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  a{color:inherit;text-decoration:none}
+  .titulo{font-weight:900;font-style:italic;letter-spacing:-.02em;line-height:1}
+  .wrap{width:min(1100px,100% - 28px);margin-inline:auto}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;border-radius:12px;padding:12px 18px;font-size:15px;transition:transform .15s,background .2s}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn-laranja{background:var(--laranja)} .btn-laranja:hover{background:var(--laranja-2)}
+  .btn-cinza{background:var(--card);border:1px solid var(--linha)}
+  .btn-verde{background:var(--verde);color:#062b14}
+  .btn-vermelho{background:transparent;border:1px solid var(--vermelho);color:var(--vermelho)}
+  .campo{display:grid;gap:6px}
+  .campo label{font-size:13px;font-weight:600;color:var(--cinza)}
+  .campo input,.campo select,.campo textarea{width:100%;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:13px 14px;color:#fff;font-size:16px;outline:0}
+  .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--laranja)}
+  .oculto{display:none!important}
+
+  /* LOGIN */
+  #telaLogin{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(900px 500px at 50% 0%,rgba(233,105,46,.3),transparent 60%)}
+  .caixa-login{width:min(400px,100%);background:var(--grafite);border:1px solid var(--linha);border-radius:24px;padding:30px 24px;display:grid;gap:16px}
+  .caixa-login img{width:200px;margin:0 auto 4px}
+  .caixa-login h1{text-align:center;font-size:26px}
+  .caixa-login p.sub{text-align:center;color:var(--cinza);font-size:14px;margin-top:-8px}
+  .erro{color:#ff8a80;font-size:14px;text-align:center;min-height:20px}
+  .aviso-config{background:rgba(245,183,0,.1);border:1px solid rgba(245,183,0,.4);color:#ffd866;border-radius:14px;padding:14px;font-size:14px;line-height:1.5}
+
+  /* TOPO */
+  header{position:sticky;top:0;z-index:20;background:rgba(13,13,13,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--linha)}
+  .topo{display:flex;align-items:center;gap:12px;height:64px}
+  .topo img{height:38px}
+  .topo .usuario{margin-left:auto;font-size:13px;color:var(--cinza);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+  .abas{display:flex;gap:8px;padding:12px 0}
+  .aba{flex:1;padding:12px;border-radius:12px;background:var(--grafite);border:1px solid var(--linha);font-weight:700;font-size:15px;position:relative}
+  .aba.ativa{background:var(--laranja);border-color:var(--laranja)}
+  .aba b{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:999px;background:#fff;color:var(--preto);font-size:12px;display:grid;place-items:center;padding:0 6px}
+  .aba b:empty{display:none}
+
+  /* RESUMO */
+  .resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 16px}
+  .resumo div{background:var(--grafite);border:1px solid var(--linha);border-radius:14px;padding:14px}
+  .resumo small{display:block;color:var(--cinza);font-size:12px}
+  .resumo strong{font-size:22px;font-weight:800}
+
+  .filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+  .filtros::-webkit-scrollbar{display:none}
+  .filtro{flex:none;padding:9px 14px;border-radius:999px;background:var(--grafite);border:1px solid var(--linha);font-size:13px;font-weight:600}
+  .filtro.ativa{background:#fff;color:var(--preto)}
+
+  /* PEDIDOS */
+  .lista-pedidos{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;padding-bottom:40px}
+  .pedido{background:var(--grafite);border:1px solid var(--linha);border-radius:18px;padding:16px;display:grid;gap:10px;border-left:5px solid var(--linha)}
+  .pedido.st-novo{border-left-color:var(--laranja);animation:brilho 2s ease-in-out 3}
+  .pedido.st-preparando{border-left-color:var(--amarelo)}
+  .pedido.st-saiu{border-left-color:var(--azul)}
+  .pedido.st-entregue{border-left-color:var(--verde);opacity:.75}
+  .pedido.st-cancelado{border-left-color:var(--vermelho);opacity:.55}
+  @keyframes brilho{50%{box-shadow:0 0 0 3px rgba(233,105,46,.5)}}
+  .ped-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .ped-topo h3{font-size:20px}
+  .ped-topo small{color:var(--cinza);font-size:12px;display:block}
+  .selo{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .selo.novo{background:var(--laranja)} .selo.preparando{background:var(--amarelo);color:#222}
+  .selo.saiu{background:var(--azul)} .selo.entregue{background:var(--verde);color:#062b14} .selo.cancelado{background:#555}
+  .ped-cliente{font-size:14px;line-height:1.55}
+  .ped-cliente a{color:var(--verde);font-weight:600}
+  .ped-itens{background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;display:grid;gap:4px}
+  .ped-itens div{display:flex;justify-content:space-between;gap:10px}
+  .ped-itens .tot{border-top:1px solid var(--linha);padding-top:6px;margin-top:2px;font-weight:800}
+  .ped-info{font-size:13px;color:var(--cinza);line-height:1.5}
+  .ped-info b{color:#fff}
+  .alerta{font-size:12px;color:#ffd866}
+  .ped-acoes{display:flex;gap:8px;flex-wrap:wrap}
+  .ped-acoes .btn{flex:1;padding:11px 12px;font-size:14px}
+  .vazio{color:var(--cinza);text-align:center;padding:40px 10px;grid-column:1/-1}
+
+  /* ESTOQUE */
+  .barra-estoque{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .barra-estoque input{flex:1;min-width:180px;background:var(--grafite);border:1px solid var(--linha);border-radius:12px;padding:12px 14px;color:#fff;font-size:16px;outline:0}
+  .lista-prod{display:grid;gap:10px;padding-bottom:40px}
+  .linha-prod{display:flex;align-items:center;gap:12px;background:var(--grafite);border:1px solid var(--linha);border-radius:16px;padding:10px 12px}
+  .linha-prod.inativo{opacity:.5}
+  .thumb{width:58px;height:58px;flex:none;border-radius:12px;background:var(--card);display:grid;place-items:center;font-size:26px;overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover}
+  .lp-info{flex:1;min-width:0;cursor:pointer}
+  .lp-info b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lp-info span{font-size:13px;color:var(--cinza)}
+  .lp-info .pr{color:#fff;font-weight:700}
+  .lp-est{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .lp-est .ctrl{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:999px;padding:3px}
+  .lp-est button{width:32px;height:32px;border-radius:50%;background:var(--linha);font-size:18px;font-weight:700}
+  .lp-est .n{min-width:34px;text-align:center;font-weight:800}
+  .lp-est small{font-size:11px;font-weight:700}
+  .baixo{color:var(--amarelo)} .zero{color:var(--vermelho)}
+
+  /* MODAL */
+  .modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:grid;place-items:end center}
+  @media (min-width:700px){.modal-fundo{place-items:center}}
+  .modal{width:min(520px,100%);max-height:94vh;overflow-y:auto;background:var(--grafite);border:1px solid var(--linha);border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:14px}
+  @media (min-width:700px){.modal{border-radius:24px}}
+  .modal h2{font-size:24px}
+  .foto-area{display:flex;gap:14px;align-items:center}
+  .foto-prev{width:110px;height:110px;flex:none;border-radius:16px;background:var(--card);border:1px dashed var(--linha);display:grid;place-items:center;font-size:38px;overflow:hidden}
+  .foto-prev img{width:100%;height:100%;object-fit:cover}
+  .foto-btns{display:grid;gap:8px;flex:1}
+  .foto-btns label{cursor:pointer}
+  .dupla{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .check{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+  .check input{width:22px;height:22px;accent-color:var(--laranja)}
+  .modal-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+  .modal-acoes .btn-laranja{grid-column:1/-1;padding:15px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#fff;color:var(--preto);font-weight:600;font-size:14px;padding:12px 20px;border-radius:999px;z-index:90;opacity:0;transition:.3s;pointer-events:none;max-width:92vw;text-align:center}
+  .toast.ver{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:600px){
+    .resumo{grid-template-columns:1fr 1fr}
+    .lista-pedidos{grid-template-columns:1fr}
+    .topo .usuario{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<section id="telaLogin">
+  <form class="caixa-login" id="formLogin">
+    <img src="logo.png" alt="Toretto Bebidas">
+    <h1 class="titulo">Área do proprietário</h1>
+    <p class="sub">Pedidos e estoque da loja</p>
+    <div class="aviso-config oculto" id="avisoConfig">
+      ⚙️ O painel ainda não foi ligado ao Firebase. Preencha o arquivo <b>config.js</b> no GitHub com os dados do seu projeto.
+    </div>
+    <div class="campo"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="campo"><label for="lSenha">Senha</label><input id="lSenha" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-laranja" id="btnEntrar" type="submit">Entrar</button>
+    <div class="erro" id="erroLogin"></div>
+    <a href="index.html" style="text-align:center;font-size:13px;color:var(--cinza)">← Voltar para a loja</a>
+  </form>
+</section>
+
+<!-- ===== PAINEL ===== -->
+<section id="telaPainel" class="oculto">
+  <header>
+    <div class="wrap topo">
+      <a href="index.html" target="_blank"><img src="logo.png" alt="Toretto"></a>
+      <span class="usuario" id="usuario"></span>
+      <button class="btn btn-cinza" id="btnSair" style="margin-left:auto;padding:9px 14px;font-size:14px">Sair</button>
+    </div>
+    <div class="wrap abas">
+      <button class="aba ativa" data-aba="pedidos">🧾 Pedidos <b id="badgeNovos"></b></button>
+      <button class="aba" data-aba="estoque">📦 Estoque <b id="badgeBaixo"></b></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PEDIDOS -->
+    <div id="abaPedidos">
+      <div class="resumo">
+        <div><small>Pedidos hoje</small><strong id="rQtd">0</strong></div>
+        <div><small>Faturado hoje</small><strong id="rTotal">R$ 0</strong></div>
+        <div><small>Aguardando</small><strong id="rNovos">0</strong></div>
+        <div><small>Em andamento</small><strong id="rAndamento">0</strong></div>
+      </div>
+      <div class="filtros" id="filtros">
+        <button class="filtro ativa" data-f="ativos">Em aberto</button>
+        <button class="filtro" data-f="novo">Novos</button>
+        <button class="filtro" data-f="preparando">Preparando</button>
+        <button class="filtro" data-f="saiu">Saiu p/ entrega</button>
+        <button class="filtro" data-f="entregue">Entregues</button>
+        <button class="filtro" data-f="cancelado">Cancelados</button>
+        <button class="filtro" data-f="todos">Todos</button>
+      </div>
+      <div class="lista-pedidos" id="listaPedidos"><p class="vazio">Carregando pedidos…</p></div>
+    </div>
+
+    <!-- ESTOQUE -->
+    <div id="abaEstoque" class="oculto">
+      <div class="barra-estoque">
+        <input id="buscaProd" type="search" placeholder="Buscar produto…">
+        <button class="btn btn-laranja" id="btnNovo">＋ Novo produto</button>
+      </div>
+      <div class="lista-prod" id="listaProd"><p class="vazio">Carregando produtos…</p></div>
+    </div>
+  </main>
+</section>
+
+<!-- ===== MODAL PRODUTO ===== -->
+<div class="modal-fundo oculto" id="modalProd">
+  <form class="modal" id="formProd">
+    <h2 class="titulo" id="modalTitulo">Novo produto</h2>
+    <div class="foto-area">
+      <div class="foto-prev" id="fotoPrev">📷</div>
+      <div class="foto-btns">
+        <label class="btn btn-laranja" for="fotoInput">🖼️ Escolher foto</label>
+        <input id="fotoInput" type="file" accept="image/*" hidden>
+        <button type="button" class="btn btn-cinza" id="btnTirarFoto">Remover foto</button>
+      </div>
+    </div>
+    <div class="campo"><label for="pNome">Nome *</label><input id="pNome" maxlength="60" required placeholder="Ex.: Heineken lata 350ml"></div>
+    <div class="campo"><label for="pDesc">Descrição</label><input id="pDesc" maxlength="80" placeholder="Ex.: Unidade, trincando"></div>
+    <div class="dupla">
+      <div class="campo"><label for="pPreco">Preço (R$) *</label><input id="pPreco" inputmode="decimal" required placeholder="0,00"></div>
+      <div class="campo"><label for="pEstoque">Estoque *</label><input id="pEstoque" type="number" inputmode="numeric" min="0" step="1" required placeholder="0"></div>
+    </div>
+    <div class="dupla">
+      <div class="campo"><label for="pCat">Categoria</label>
+        <select id="pCat">
+          <option>Cervejas</option><option>Destilados</option><option>Refrigerantes</option>
+          <option>Energéticos</option><option>Gelo &amp; Carvão</option><option>Conveniência</option>
+        </select></div>
+      <div class="campo"><label for="pTag">Selo (opcional)</label><input id="pTag" maxlength="16" placeholder="Ex.: Promoção"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="pAtivo" checked> Mostrar na loja</label>
+    <div class="modal-acoes">
+      <button class="btn btn-laranja" type="submit" id="btnSalvar">Salvar</button>
+      <button class="btn btn-cinza" type="button" id="btnCancelarModal">Cancelar</button>
+      <button class="btn btn-vermelho" type="button" id="btnExcluir">Excluir</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script type="module">
+const CFG = window.TORETTO || {};
+const $ = s => document.querySelector(s);
+const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EMOJI = {'Cervejas':'🍺','Destilados':'🥃','Refrigerantes':'🥤','Energéticos':'⚡','Gelo & Carvão':'🧊','Conveniência':'🍿'};
+const ESTOQUE_BAIXO = 5;
+function toast(t, ms = 2600){ const el = $('#toast'); el.textContent = t; el.classList.add('ver'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('ver'), ms); }
+
+if (!CFG.firebase || !CFG.firebase.apiKey) {
+  $('#avisoConfig').classList.remove('oculto');
+  $('#btnEntrar').disabled = true;
+  throw new Error('Firebase não configurado');
+}
+
+const V = '11.0.2';
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app = initializeApp(CFG.firebase);
+const auth = A.getAuth(app);
+const db = F.getFirestore(app);
+
+/* ================= LOGIN ================= */
+const ERROS = {
+  'auth/invalid-credential': 'E-mail ou senha incorretos.',
+  'auth/wrong-password': 'E-mail ou senha incorretos.',
+  'auth/user-not-found': 'E-mail ou senha incorretos.',
+  'auth/invalid-email': 'E-mail inválido.',
+  'auth/too-many-requests': 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  'auth/network-request-failed': 'Sem internet. Confira a conexão.'
+};
+$('#formLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('#erroLogin').textContent = '';
+  $('#btnEntrar').disabled = true; $('#btnEntrar').textContent = 'Entrando…';
+  try { await A.signInWithEmailAndPassword(auth, $('#lEmail').value.trim(), $('#lSenha').value); }
+  catch(err) { $('#erroLogin').textContent = ERROS[err.code] || 'Não foi possível entrar.'; }
+  $('#btnEntrar').disabled = false; $('#btnEntrar').textContent = 'Entrar';
+});
+$('#btnSair').onclick = () => A.signOut(auth);
+
+let paradas = [];   // listeners do Firestore para desligar ao sair
+A.onAuthStateChanged(auth, async user => {
+  paradas.forEach(p => p()); paradas = [];
+  if (!user) { $('#telaPainel').classList.add('oculto'); $('#telaLogin').classList.remove('oculto'); return; }
+  try {
+    const adm = await F.getDoc(F.doc(db, 'admins', (user.email || '').toLowerCase()));
+    if (!adm.exists()) throw new Error();
+  } catch(e) {
+    $('#erroLogin').textContent = 'Este e-mail não tem acesso ao painel.';
+    A.signOut(auth); return;
+  }
+  $('#usuario').textContent = user.email;
+  $('#telaLogin').classList.add('oculto'); $('#telaPainel').classList.remove('oculto');
+  iniciarPedidos(); iniciarEstoque();
+});
+
+/* ================= ABAS ================= */
+document.querySelectorAll('.aba').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.aba').forEach(x => x.classList.toggle('ativa', x === b));
+  $('#abaPedidos').classList.toggle('oculto', b.dataset.aba !== 'pedidos');
+  $('#abaEstoque').classList.toggle('oculto', b.dataset.aba !== 'estoque');
+});
+
+/* ================= PEDIDOS ================= */
+let PEDIDOS = [], filtro = 'ativos', primeiraCarga = true, PRODS = {};
+const STATUS = { novo:'Novo', preparando:'Preparando', saiu:'Saiu p/ entrega', entregue:'Entregue', cancelado:'Cancelado' };
+
+function bip(){                                    // aviso sonoro de pedido novo
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18, .36].forEach(t => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.25, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .15);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .16);
+    });
+  } catch(e){}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+
+function iniciarPedidos(){
+  primeiraCarga = true;
+  const q = F.query(F.collection(db, 'pedidos'), F.orderBy('criadoEm', 'desc'), F.limit(200));
+  paradas.push(F.onSnapshot(q, snap => {
+    const novosAgora = snap.docChanges().filter(c => c.type === 'added' && c.doc.data().status === 'novo');
+    PEDIDOS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!primeiraCarga && novosAgora.length) { bip(); toast(`🏁 Pedido novo! #${novosAgora[0].doc.data().codigo}`, 5000); }
+    primeiraCarga = false;
+    renderPedidos();
+  }, err => { console.error(err); $('#listaPedidos').innerHTML = '<p class="vazio">Erro ao carregar pedidos. Confira as regras do Firestore.</p>'; }));
+}
+
+const dataDe = p => p.criadoEm && p.criadoEm.toDate ? p.criadoEm.toDate() : new Date();
+const hora = d => d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+const dia = d => d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+const soNumeros = t => { let n = String(t||'').replace(/\D/g,''); if (n.length <= 11) n = '55' + n; return n; };
+
+function renderPedidos(){
+  const hoje = new Date().toDateString();
+  const deHoje = PEDIDOS.filter(p => dataDe(p).toDateString() === hoje && p.status !== 'cancelado');
+  $('#rQtd').textContent = deHoje.length;
+  $('#rTotal').textContent = brl(deHoje.reduce((s,p) => s + (p.subtotal||0), 0));
+  const novos = PEDIDOS.filter(p => p.status === 'novo').length;
+  $('#rNovos').textContent = novos;
+  $('#rAndamento').textContent = PEDIDOS.filter(p => p.status === 'preparando' || p.status === 'saiu').length;
+  $('#badgeNovos').textContent = novos || '';
+  document.title = (novos ? `(${novos}) ` : '') + 'Painel | Toretto Bebidas';
+
+  const lista = PEDIDOS.filter(p =>
+    filtro === 'todos' ? true : filtro === 'ativos' ? ['novo','preparando','saiu'].includes(p.status) : p.status === filtro);
+  $('#listaPedidos').innerHTML = lista.length ? lista.map(cardPedido).join('') :
+    '<p class="vazio">Nenhum pedido aqui. 🏁</p>';
+}
+
+function cardPedido(p){
+  const d = dataDe(p);
+  const hojeTxt = d.toDateString() === new Date().toDateString() ? 'hoje' : dia(d);
+  const precoMudou = (p.itens||[]).some(i => PRODS[i.id] && Number(PRODS[i.id].preco) !== Number(i.preco));
+  const zapCliente = `https://wa.me/${soNumeros(p.telefone)}?text=${encodeURIComponent(`Olá, ${p.cliente}! Aqui é da Toretto Bebidas 🏁 Recebemos seu pedido #${p.codigo}.`)}`;
+  const acoes = {
+    novo:       `<button class="btn btn-laranja" data-st="preparando" data-id="${p.id}">✅ Aceitar e preparar</button>`,
+    preparando: `<button class="btn btn-laranja" data-st="saiu" data-id="${p.id}">🛵 Saiu para entrega</button>`,
+    saiu:       `<button class="btn btn-verde" data-st="entregue" data-id="${p.id}">🏁 Entregue</button>`
+  }[p.status] || '';
+  const podeCancelar = ['novo','preparando','saiu'].includes(p.status);
+  return `
+  <article class="pedido st-${p.status}">
+    <div class="ped-topo">
+      <div><h3 class="titulo">#${esc(p.codigo)}</h3><small>${hojeTxt} às ${hora(d)} · ${p.canal === 'whatsapp' ? 'via WhatsApp' : 'pelo site'}</small></div>
+      <span class="selo ${p.status}">${STATUS[p.status] || p.status}</span>
+    </div>
+    <div class="ped-cliente">
+      <b>${esc(p.cliente)}</b> · <a href="${zapCliente}" target="_blank" rel="noopener">${esc(p.telefone)}</a><br>
+      📍 ${esc(p.endereco)}${p.bairro ? ' — ' + esc(p.bairro) : ''}
+      ${p.complemento ? `<br><span style="color:var(--cinza)">${esc(p.complemento)}</span>` : ''}
+    </div>
+    <div class="ped-itens">
+      ${(p.itens||[]).map(i => `<div><span>${i.qtd}x ${esc(i.nome)}</span><span>${brl(i.preco * i.qtd)}</span></div>`).join('')}
+      <div class="tot"><span>Total</span><span>${brl(p.subtotal)}</span></div>
+    </div>
+    <div class="ped-info">💳 <b>${esc(p.pagamento)}</b>${p.troco ? ` · troco para <b>${esc(p.troco)}</b>` : ''}
+      ${p.observacoes ? `<br>📝 ${esc(p.observacoes)}` : ''}</div>
+    ${precoMudou && p.status === 'novo' ? '<div class="alerta">⚠️ Algum preço deste pedido está diferente do cadastro atual.</div>' : ''}
+    <div class="ped-acoes">
+      ${acoes}
+      ${podeCancelar ? `<button class="btn btn-vermelho" data-st="cancelado" data-id="${p.id}">Cancelar</button>` : ''}
+    </div>
+  </article>`;
+}
+
+$('#filtros').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filtro = b.dataset.f;
+  document.querySelectorAll('.filtro').forEach(x => x.classList.toggle('ativa', x === b));
+  renderPedidos();
+});
+
+/* Mudar status. Ao ACEITAR, dá baixa no estoque. Ao CANCELAR um pedido já aceito, devolve ao estoque. */
+async function mudarStatus(id, novo){
+  if (novo === 'cancelado' && !confirm('Cancelar este pedido?')) return;
+  try {
+    await F.runTransaction(db, async tx => {
+      const ref = F.doc(db, 'pedidos', id);
+      const snap = await tx.get(ref);
+      if (!snap.exists()) throw new Error('Pedido não encontrado');
+      const p = snap.data();
+      const baixar = novo === 'preparando' && !p.estoqueBaixado;
+      const devolver = novo === 'cancelado' && p.estoqueBaixado;
+      const avisos = [];
+      if (baixar || devolver) {
+        const refs = p.itens.map(i => F.doc(db, 'produtos', i.id));
+        const prods = [];
+        for (const r of refs) prods.push(await tx.get(r));          // leituras antes das escritas
+        prods.forEach((ps, k) => {
+          if (!ps.exists()) return;
+          const qtd = p.itens[k].qtd, atual = ps.data().estoque || 0;
+          let novoEst = baixar ? atual - qtd : atual + qtd;
+          if (novoEst < 0) { avisos.push(ps.data().nome); novoEst = 0; }
+          tx.update(refs[k], { estoque: novoEst });
+        });
+      }
+      const extra = baixar ? { estoqueBaixado: true } : devolver ? { estoqueBaixado: false } : {};
+      tx.update(ref, { status: novo, atualizadoEm: F.serverTimestamp(), ...extra });
+      return avisos;
+    }).then(avisos => {
+      toast(avisos && avisos.length ? `⚠️ Estoque ficou zerado: ${avisos.join(', ')}` : `Pedido: ${STATUS[novo]}`, 3500);
+    });
+  } catch(e) { console.error(e); toast('Não foi possível atualizar o pedido.'); }
+}
+$('#listaPedidos').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b) return;
+  b.disabled = true; mudarStatus(b.dataset.id, b.dataset.st).finally(() => b.disabled = false);
+});
+
+/* ================= ESTOQUE ================= */
+let LISTA = [];
+function iniciarEstoque(){
+  paradas.push(F.onSnapshot(F.collection(db, 'produtos'), snap => {
+    LISTA = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.categoria||'').localeCompare(b.categoria||'') || (a.nome||'').localeCompare(b.nome||''));
+    PRODS = Object.fromEntries(LISTA.map(p => [p.id, p]));
+    renderEstoque(); renderPedidos();
+  }, err => { console.error(err); $('#listaProd').innerHTML = '<p class="vazio">Erro ao carregar produtos.</p>'; }));
+}
+function renderEstoque(){
+  const q = $('#buscaProd').value.trim().toLowerCase();
+  const lista = LISTA.filter(p => (p.nome||'').toLowerCase().includes(q));
+  const baixos = LISTA.filter(p => p.ativo && (p.estoque||0) <= ESTOQUE_BAIXO).length;
+  $('#badgeBaixo').textContent = baixos || '';
+  $('#listaProd').innerHTML = lista.length ? lista.map(p => {
+    const e = p.estoque || 0;
+    const sit = e === 0 ? '<small class="zero">ESGOTADO</small>' : e <= ESTOQUE_BAIXO ? '<small class="baixo">BAIXO</small>' : '<small style="color:var(--cinza)">estoque</small>';
+    return `
+    <div class="linha-prod ${p.ativo ? '' : 'inativo'}">
+      <div class="thumb">${p.foto ? `<img src="${esc(p.foto)}" alt="">` : (EMOJI[p.categoria] || '🛒')}</div>
+      <div class="lp-info" data-editar="${p.id}">
+        <b>${esc(p.nome)}</b>
+        <span><span class="pr">${brl(p.preco)}</span> · ${esc(p.categoria)}${p.ativo ? '' : ' · oculto'}</span>
+      </div>
+      <div class="lp-est">
+        <div class="ctrl"><button data-est="-1" data-id="${p.id}" aria-label="Diminuir">−</button><span class="n">${e}</span><button data-est="1" data-id="${p.id}" aria-label="Aumentar">+</button></div>
+        ${sit}
+      </div>
+    </div>`; }).join('') :
+    `<p class="vazio">${LISTA.length ? 'Nenhum produto encontrado.' : 'Nenhum produto ainda. Toque em “＋ Novo produto”.'}</p>`;
+}
+$('#buscaProd').addEventListener('input', renderEstoque);
+$('#listaProd').addEventListener('click', async e => {
+  const b = e.target.closest('[data-est]');
+  if (b) {
+    const p = PRODS[b.dataset.id]; const delta = Number(b.dataset.est);
+    if ((p.estoque || 0) + delta < 0) return;
+    try { await F.updateDoc(F.doc(db, 'produtos', p.id), { estoque: F.increment(delta) }); }
+    catch(err) { toast('Não foi possível salvar.'); }
+    return;
+  }
+  const ed = e.target.closest('[data-editar]');
+  if (ed) abrirModal(PRODS[ed.dataset.editar]);
+});
+
+/* ---------- Modal de produto ---------- */
+let editando = null, fotoAtual = null;
+function mostrarFoto(){ $('#fotoPrev').innerHTML = fotoAtual ? `<img src="${fotoAtual}" alt="">` : '📷'; }
+function abrirModal(p){
+  editando = p || null;
+  $('#modalTitulo').textContent = p ? 'Editar produto' : 'Novo produto';
+  $('#pNome').value = p ? p.nome : '';
+  $('#pDesc').value = p ? (p.descricao || '') : '';
+  $('#pPreco').value = p ? Number(p.preco).toFixed(2).replace('.', ',') : '';
+  $('#pEstoque').value = p ? (p.estoque || 0) : '';
+  $('#pCat').value = p ? p.categoria : 'Cervejas';
+  $('#pTag').value = p ? (p.tag || '') : '';
+  $('#pAtivo').checked = p ? p.ativo !== false : true;
+  $('#btnExcluir').classList.toggle('oculto', !p);
+  fotoAtual = p ? (p.foto || null) : null; mostrarFoto();
+  $('#modalProd').classList.remove('oculto');
+}
+const fecharModal = () => { $('#modalProd').classList.add('oculto'); $('#fotoInput').value = ''; };
+$('#btnNovo').onclick = () => abrirModal(null);
+$('#btnCancelarModal').onclick = fecharModal;
+$('#modalProd').addEventListener('click', e => { if (e.target.id === 'modalProd') fecharModal(); });
+$('#btnTirarFoto').onclick = () => { fotoAtual = null; mostrarFoto(); };
+
+/* Foto da galeria: reduz e comprime no próprio celular antes de salvar */
+function comprimir(arquivo, lado = 600, qualidade = .78){
+  return new Promise((ok, erro) => {
+    const url = URL.createObjectURL(arquivo);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, lado / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   // fundo branco p/ PNG transparente
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = qualidade, data = c.toDataURL('image/jpeg', q);
+      while (data.length > 350000 && q > .4) { q -= .1; data = c.toDataURL('image/jpeg', q); }
+      ok(data);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); erro(new Error('Imagem inválida')); };
+    img.src = url;
+  });
+}
+$('#fotoInput').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#fotoPrev').innerHTML = '⏳';
+  try { fotoAtual = await comprimir(f); mostrarFoto(); }
+  catch(err) { toast('Não consegui abrir essa foto. Tente outra.'); mostrarFoto(); }
+});
+
+$('#formProd').addEventListener('submit', async e => {
+  e.preventDefault();
+  const preco = Number(String($('#pPreco').value).replace(/\./g, '').replace(',', '.'));
+  const estoque = parseInt($('#pEstoque').value, 10);
+  if (!$('#pNome').value.trim()) return toast('Coloque o nome do produto');
+  if (!isFinite(preco) || preco < 0) return toast('Confira o preço (ex.: 4,99)');
+  if (!Number.isInteger(estoque) || estoque < 0) return toast('Confira o estoque');
+  const dados = {
+    nome: $('#pNome').value.trim(), descricao: $('#pDesc').value.trim(),
+    preco: Math.round(preco * 100) / 100, estoque, categoria: $('#pCat').value,
+    tag: $('#pTag').value.trim(), ativo: $('#pAtivo').checked, foto: fotoAtual || '',
+    atualizadoEm: F.serverTimestamp()
+  };
+  $('#btnSalvar').disabled = true; $('#btnSalvar').textContent = 'Salvando…';
+  try {
+    if (editando) await F.updateDoc(F.doc(db, 'produtos', editando.id), dados);
+    else await F.addDoc(F.collection(db, 'produtos'), { ...dados, criadoEm: F.serverTimestamp() });
+    toast(editando ? 'Produto atualizado ✅' : 'Produto cadastrado ✅');
+    fecharModal();
+  } catch(err) { console.error(err); toast('Não foi possível salvar. Tente de novo.'); }
+  $('#btnSalvar').disabled = false; $('#btnSalvar').textContent = 'Salvar';
+});
+$('#btnExcluir').onclick = async () => {
+  if (!editando || !confirm(`Excluir "${editando.nome}"? Isso não pode ser desfeito.\n\nDica: para só esconder da loja, desmarque "Mostrar na loja".`)) return;
+  try { await F.deleteDoc(F.doc(db, 'produtos', editando.id)); toast('Produto excluído'); fecharModal(); }
+  catch(err) { toast('Não foi possível excluir.'); }
+};
+</script>
+</body>
+</html>
