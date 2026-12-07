@@ -196,6 +196,7 @@
   .nota-entrega{font-size:13px;color:var(--laranja-2);line-height:1.5}
   .nota-entrega:empty{display:none}
   .btn:disabled{opacity:.6;cursor:wait}
+  .nota-envio{font-size:12px;color:var(--cinza);text-align:center;line-height:1.5}
   .sucesso{text-align:center;display:grid;gap:14px;padding:30px 0}
   .sucesso .bandeira{font-size:64px}
   .sucesso h3{font-size:28px}
@@ -391,8 +392,8 @@
     <div class="totais"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
     <div class="totais"><span>Entrega</span><span>a combinar</span></div>
     <div class="totais total"><span>Total</span><span id="tTotal">R$ 0,00</span></div>
-    <button class="btn btn-laranja" id="btnFinalizar">Finalizar pedido</button>
-    <button class="btn btn-zap" id="btnZapPedido">Enviar pedido pelo WhatsApp</button>
+    <button class="btn btn-zap" id="btnFinalizar">Finalizar pedido no WhatsApp</button>
+    <p class="nota-envio">Seu pedido é registrado na loja e o WhatsApp abre com tudo preenchido. É só tocar em enviar. ✅</p>
   </div>
 </aside>
 
@@ -663,12 +664,11 @@ async function enviarPedido(canal){
   const total = subtotal();
 
   if (!fb) {                                         // modo vitrine: só manda no WhatsApp
-    if (canal === 'whatsapp') { location.href = linkZap(textoZap(d, null, total)); }
-    else toast('Pedidos pelo site liberados assim que o painel for configurado. Use o WhatsApp 💬', 3500);
+    location.href = linkZap(textoZap(d, null, total));
     return;
   }
   enviando = true;
-  const botoes = [$('#btnFinalizar'), $('#btnZapPedido')];
+  const botoes = [$('#btnFinalizar')];
   botoes.forEach(b => b.disabled = true);
   $('#btnFinalizar').textContent = 'Enviando…';
   try {
@@ -696,34 +696,38 @@ async function enviarPedido(canal){
     });
     const msgZap = textoZap(d, codigo, totalReal);
     limparCarrinho(); renderCarrinho(); renderProdutos();
-    if (canal === 'whatsapp') { location.href = linkZap(msgZap); return; }
-    mostrarSucesso(codigo, totalReal);
+    mostrarSucesso(codigo, totalReal, msgZap);
+    setTimeout(() => { location.href = linkZap(msgZap); }, 600);   // abre o WhatsApp com o pedido pronto
   } catch(e) {
     console.error(e);
-    toast(e.code === 'permission-denied' ? 'Não foi possível enviar. Tente pelo WhatsApp 💬' : (e.message || 'Erro ao enviar o pedido'), 4500);
-    carregarProdutos();
+    if (e.code) {                                    // falha de conexão/servidor: não perde a venda
+      toast('Abrindo o WhatsApp com seu pedido 💬', 3000);
+      location.href = linkZap(textoZap(d, null, total));
+    } else {
+      toast(e.message || 'Erro ao enviar o pedido', 4500);   // estoque/produto indisponível
+      carregarProdutos();
+    }
   } finally {
     enviando = false;
     botoes.forEach(b => b.disabled = false);
-    $('#btnFinalizar').textContent = 'Finalizar pedido';
+    $('#btnFinalizar').textContent = 'Finalizar pedido no WhatsApp';
   }
 }
 
-function mostrarSucesso(numero, total){
-  $('#gavetaTitulo').textContent = 'Pedido enviado!';
-  $('#peCarrinho').hidden = true;
+function mostrarSucesso(numero, total, msgZap){
+  $('#gavetaTitulo').textContent = 'Quase lá!';
+  $('#peCarrinho').style.display = 'none';
   $('#corpoCarrinho').innerHTML = `
     <div class="sucesso">
       <div class="bandeira">🏁</div>
-      <h3 class="titulo">Pedido #${numero} recebido!</h3>
-      <p>Total de <b>${brl(total)}</b> + entrega. A gente já está preparando e vai te chamar no WhatsApp para confirmar.</p>
-      <a class="btn btn-zap" href="${linkZap(`Olá! Acabei de fazer o pedido #${numero} pelo site 🍺`)}" target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>
+      <h3 class="titulo">Pedido #${numero} registrado!</h3>
+      <p>Total de <b>${brl(total)}</b> + entrega.<br>Agora <b>toque em enviar no WhatsApp</b> para a loja confirmar seu pedido.</p>
+      <a class="btn btn-zap" href="${linkZap(msgZap)}">Abrir o WhatsApp de novo</a>
       <button class="btn btn-contorno" onclick="location.reload()">Fazer outro pedido</button>
     </div>`;
 }
 
-$('#btnFinalizar').onclick = () => enviarPedido('site');
-$('#btnZapPedido').onclick = () => enviarPedido('whatsapp');
+$('#btnFinalizar').onclick = () => enviarPedido('whatsapp');
 
 /* ===== CLIQUES GERAIS ===== */
 document.addEventListener('click', e => {

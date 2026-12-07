@@ -88,6 +88,9 @@
   .alerta{font-size:12px;color:#ffd866}
   .ped-acoes{display:flex;gap:8px;flex-wrap:wrap}
   .ped-acoes .btn{flex:1;padding:11px 12px;font-size:14px}
+  .ativar-som{width:100%;margin:4px 0 14px;padding:14px;border-radius:14px;background:var(--amarelo);color:#222;font-weight:800;font-size:15px;animation:piscar 1.4s ease-in-out infinite}
+  .ativar-som.ok{background:var(--grafite);color:var(--verde);border:1px solid var(--linha);animation:none;font-weight:600;font-size:13px;padding:10px}
+  @keyframes piscar{50%{opacity:.65}}
   .vazio{color:var(--cinza);text-align:center;padding:40px 10px;grid-column:1/-1}
 
   /* ESTOQUE */
@@ -170,6 +173,7 @@
   </header>
 
   <main class="wrap">
+    <button class="ativar-som" id="ativarSom">🔔 Toque aqui para ligar o alarme de pedidos e manter a tela acesa</button>
     <!-- PEDIDOS -->
     <div id="abaPedidos">
       <div class="resumo">
@@ -308,9 +312,25 @@ document.querySelectorAll('.aba').forEach(b => b.onclick = () => {
 let PEDIDOS = [], filtro = 'ativos', primeiraCarga = true, PRODS = {};
 const STATUS = { novo:'Novo', preparando:'Preparando', saiu:'Saiu p/ entrega', entregue:'Entregue', cancelado:'Cancelado' };
 
+/* Alarme: o navegador só libera som depois de um toque na tela */
+let ctx = null, wakeLock = null;
+async function manterTelaAcesa(){
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); } catch(e){}
+}
+document.addEventListener('visibilitychange', () => { if (ctx && document.visibilityState === 'visible') manterTelaAcesa(); });
+$('#ativarSom').onclick = async () => {
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); await ctx.resume(); } catch(e){}
+  await manterTelaAcesa();
+  bip();
+  $('#ativarSom').classList.add('ok');
+  $('#ativarSom').textContent = '🔔 Alarme ligado' + (wakeLock ? ' · tela sempre acesa' : '') + ' (toque para testar)';
+};
+// Enquanto houver pedido novo sem aceitar, o alarme repete a cada 30 segundos
+setInterval(() => { if (PEDIDOS.some(p => p.status === 'novo')) bip(); }, 30000);
+
 function bip(){                                    // aviso sonoro de pedido novo
+  if (!ctx) return;
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
     [0, .18, .36].forEach(t => {
       const o = ctx.createOscillator(), g = ctx.createGain();
       o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
