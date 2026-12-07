@@ -81,7 +81,7 @@
   .selo{display:inline-flex;gap:8px;align-items:center;font-size:13px;font-weight:600;color:var(--laranja-2);background:rgba(233,105,46,.12);border:1px solid rgba(233,105,46,.35);padding:7px 14px;border-radius:999px;margin-bottom:22px}
   .hero h1{font-size:clamp(42px,6.4vw,82px)}
   .hero h1 span{color:var(--laranja)}
-  .hero p{color:var(--cinza);font-size:clamp(16px,1.6vw,19px);margin:22px 0 30px;max-width:520px;line-height:1.6}
+  .hero p{color:var(--cinza);font-size:clamp(16px,1.6vw,19px);margin:22px 0 0;max-width:520px;line-height:1.6}
   .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
   .hero .ctas .btn{padding:16px 26px;font-size:16px}
   .hero-logo{position:relative}
@@ -275,15 +275,6 @@
       <div class="selo">🏁 Delivery todos os dias · 18h30 às 23h30</div>
       <h1 class="titulo">Gelada na sua porta<br><span>em alta velocidade.</span></h1>
       <p>Cervejas, destilados, energéticos, gelo e tudo da conveniência. Monte seu pedido aqui no site ou chame a gente no WhatsApp.</p>
-      <div class="ctas">
-        <a href="#cardapio" class="btn btn-laranja">Fazer pedido</a>
-        <a class="btn btn-contorno" id="zapHero" target="_blank" rel="noopener">Pedir no WhatsApp</a>
-      </div>
-      <div class="faixa">
-        <div>🛵<span><b>Entregas</b><small>18h30 às 23h30</small></span></div>
-        <div>🏪<span><b>Loja aberta</b><small>9h às 00h</small></span></div>
-        <div>📍<span><b>Ernesto Geyer, 1061</b><small>Três Lagoas</small></span></div>
-      </div>
     </div>
     <div class="hero-logo"><img src="logo.png" alt=""></div>
   </div>
@@ -313,16 +304,6 @@
     </div>
   </div>
 </section>
-
-<div class="wrap">
-  <div class="chamada-zap">
-    <div>
-      <h2 class="titulo">Prefere falar com a gente?</h2>
-      <p>Chame no WhatsApp (45) 98429-8027 e faça seu pedido direto.</p>
-    </div>
-    <a class="btn" id="zapChamada" target="_blank" rel="noopener">💬 Chamar no WhatsApp</a>
-  </div>
-</div>
 
 <footer>
   <div class="wrap">
@@ -439,7 +420,7 @@ const $ = s => document.querySelector(s);
 const brl = v => Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const linkZap = (txt = MSG_ZAP) => `https://wa.me/${ZAP}?text=${encodeURIComponent(txt)}`;
-['#zapTopo','#zapHero','#zapChamada','#zapRodape','#zapFlutua'].forEach(id => $(id).href = linkZap());
+['#zapTopo','#zapRodape','#zapFlutua'].forEach(id => $(id).href = linkZap());
 
 function toast(txt, tempo = 2600){
   const t = $('#toast'); t.textContent = txt; t.classList.add('ver');
