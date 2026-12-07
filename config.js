@@ -9,11 +9,11 @@ window.TORETTO = {
   WHATSAPP: '5545984298027',
 
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+    apiKey: 'AIzaSyBN1s6QiFsWS4g13_H9bv_K9SH0IDLKOV4',
+    authDomain: 'toretto-bebidas.firebaseapp.com',
+    projectId: 'toretto-bebidas',
+    storageBucket: 'toretto-bebidas.firebasestorage.app',
+    messagingSenderId: '1065906005629',
+    appId: '1:1065906005629:web:f157fbd60ef92bc4093314'
   }
 };
